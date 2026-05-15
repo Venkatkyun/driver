@@ -1,0 +1,236 @@
+mids 1 titanic-------------------------
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+# Load Titanic dataset
+df = pd.read_csv("titanic.csv")
+
+# Handle missing values
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+
+# Convert categorical data into numerical
+df['Sex'] = LabelEncoder().fit_transform(df['Sex'])
+
+# Remove unnecessary columns
+df.drop(['Name', 'Ticket', 'Cabin'], axis=1, inplace=True)
+
+# Display processed dataset
+print(df.head())
+
+mids 2   --------------------------------  
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.neighbors import KNeighborsClassifier
+
+# Sample dataset
+data = {
+    'Text': ['I love this movie', 'Worst product', 'Amazing experience', 'Bad service'],
+    'Sentiment': ['Positive', 'Negative', 'Positive', 'Negative']
+}
+
+df = pd.DataFrame(data)
+
+# Convert text into numbers
+cv = CountVectorizer()
+x = cv.fit_transform(df['Text'])
+
+# Output labels
+y = df['Sentiment']
+
+# Train KNN model
+model = KNeighborsClassifier(n_neighbors=1)
+model.fit(x, y)
+
+# Test prediction
+test = cv.transform(['Awesome movie'])
+print(model.predict(test))
+
+mids 3--------------------------------------------
+from textblob import TextBlob
+
+# Sample documents
+docs = [
+    "I love this movie",
+    "This product is very bad",
+    "Amazing experience",
+    "Worst service"
+]
+
+# Sentiment Classification
+for text in docs:
+
+    # Calculate polarity
+    polarity = TextBlob(text).sentiment.polarity
+
+    print("Document:", text)
+    print("Polarity:", polarity)
+
+    # Check sentiment
+    if polarity > 0:
+        print("Sentiment: Positive\n")
+
+    elif polarity < 0:
+        print("Sentiment: Negative\n")
+
+    else:
+        print("Sentiment: Neutral\n")
+
+mids 4------------------------------------------------
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LinearRegression
+
+# Load Abalone dataset
+url = "https://archive.ics.uci.edu/ml/machine-learning-databases/abalone/abalone.data"
+
+col = ['Sex','Length','Diameter','Height','Whole_weight',
+       'Shucked_weight','Viscera_weight','Shell_weight','Rings']
+
+df = pd.read_csv(url, names=col)
+
+# Convert categorical data
+df['Sex'] = LabelEncoder().fit_transform(df['Sex'])
+
+# Input and output
+x = df.drop('Rings', axis=1)
+y = df['Rings']
+
+# Split dataset
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2)
+
+# KNN Classification
+knn = KNeighborsClassifier(n_neighbors=3)
+knn.fit(x_train, y_train)
+print("KNN Prediction:", knn.predict(x_test.head()))
+
+# Linear Regression
+lr = LinearRegression()
+lr.fit(x_train, y_train)
+print("Linear Regression Prediction:", lr.predict(x_test.head()))
+
+ann2 ------------------------------------------------------
+import numpy as np
+
+# XOR input and output
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])
+
+# Sigmoid function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Random weights
+np.random.seed(1)
+w1 = np.random.rand(2,2)
+w2 = np.random.rand(2,1)
+
+lr = 0.1
+
+# Training using backpropagation
+for i in range(10000):
+
+    # Forward propagation
+    h = sigmoid(np.dot(X, w1))
+    o = sigmoid(np.dot(h, w2))
+
+    # Error
+    error = y - o
+
+    # Backpropagation
+    d_o = error * o * (1 - o)
+    d_h = d_o.dot(w2.T) * h * (1 - h)
+
+    # Weight update
+    w2 += lr * h.T.dot(d_o)
+    w1 += lr * X.T.dot(d_h)
+
+# Final output
+print("Predicted Output:")
+print(np.round(o))
+
+
+ann 3--------------------------------------
+import numpy as np
+
+# Input and target output
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])
+
+# Sigmoid activation function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Random weights
+np.random.seed(1)
+w1 = np.random.rand(2,2)
+w2 = np.random.rand(2,1)
+
+lr = 0.1
+
+# Feed Forward + Backpropagation
+for i in range(10000):
+
+    # Feed forward
+    hidden = sigmoid(np.dot(X, w1))
+    output = sigmoid(np.dot(hidden, w2))
+
+    # Error
+    error = y - output
+
+    # Backpropagation
+    d_output = error * output * (1 - output)
+    d_hidden = d_output.dot(w2.T) * hidden * (1 - hidden)
+
+    # Update weights
+    w2 += lr * hidden.T.dot(d_output)
+    w1 += lr * X.T.dot(d_hidden)
+
+# Final output
+print("Output:")
+print(output)
+
+ann 5---------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Data
+X = np.array([[2,3],[4,5],[1,1],[2,1],[6,5],[7,8],[8,6],[9,7]])
+y = np.array([0,0,0,0,1,1,1,1])
+
+# Initialize
+w = np.zeros(2)
+b = 0
+lr = 0.1
+
+# Perceptron Learning
+for _ in range(10):
+    for i in range(len(X)):
+        pred = 1 if np.dot(X[i], w) + b >= 0 else 0
+        error = y[i] - pred
+        w += lr * error * X[i]
+        b += lr * error
+
+# Plot points
+for i in range(len(X)):
+    plt.scatter(X[i][0], X[i][1], marker='o' if y[i]==0 else 'x')
+
+# Decision boundary
+x = np.linspace(0,10)
+plt.plot(x, -(w[0]*x+b)/w[1])
+
+plt.title("Perceptron Decision Region")
+plt.grid()
+
+plt.show()
+
+
+
+
+
+
+
+
+
+

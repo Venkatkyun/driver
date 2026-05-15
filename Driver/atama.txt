@@ -1,0 +1,390 @@
+import numpy as np
+import matplotlib.pyplot as plt
+x = np.linspace(-10, 10, 100)
+sigmoid = 1 / (1 + np.exp(-x))
+relu = np.maximum(0, x)
+tanh = np.tanh(x)
+#def leaky_relu(x):
+    #return x if x > 0 else 0.01 * x
+leaky_relu = np.where(x > 0, x, 0.01 * x)
+exp_x = np.exp(x)
+softmax = exp_x / np.sum(exp_x)
+plt.plot(x, sigmoid, label='Sigmoid')
+plt.plot(x, relu, label='ReLU')
+plt.plot(x, tanh, label='Tanh')
+plt.plot(x, leaky_relu, label='Leaky ReLU')
+plt.plot(x, softmax, label='Softmax')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+-------------------------------
+
+import numpy as np
+
+# Input dataset (XOR)
+X = np.array([[0,0],
+              [0,1],
+              [1,0],
+              [1,1]])
+
+# Output dataset
+y = np.array([[0],
+              [1],
+              [1],
+              [0]])
+
+# Sigmoid activation
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Derivative of sigmoid
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+# Initialize weights randomly
+np.random.seed(1)
+weights_input_hidden = np.random.uniform(size=(2, 2))
+weights_hidden_output = np.random.uniform(size=(2, 1))
+
+# Biases
+bias_hidden = np.random.uniform(size=(1, 2))
+bias_output = np.random.uniform(size=(1, 1))
+
+# Training
+learning_rate = 0.5
+epochs = 10000
+
+for epoch in range(epochs):
+
+    # ---- Forward Propagation ----
+    hidden_layer_input = np.dot(X, weights_input_hidden) + bias_hidden
+    hidden_layer_output = sigmoid(hidden_layer_input)
+
+    final_input = np.dot(hidden_layer_output, weights_hidden_output) + bias_output
+    final_output = sigmoid(final_input)
+
+    # ---- Error ----
+    error = y - final_output
+
+    # ---- Backpropagation ----
+    d_output = error * sigmoid_derivative(final_output)
+
+    error_hidden = d_output.dot(weights_hidden_output.T)
+    d_hidden = error_hidden * sigmoid_derivative(hidden_layer_output)
+
+    # ---- Update weights ----
+    weights_hidden_output += hidden_layer_output.T.dot(d_output) * learning_rate
+    weights_input_hidden += X.T.dot(d_hidden) * learning_rate
+
+    bias_output += np.sum(d_output, axis=0, keepdims=True) * learning_rate
+    bias_hidden += np.sum(d_hidden, axis=0, keepdims=True) * learning_rate
+
+# ---- Final Output ----
+print("Final Output after Training:")
+print(final_output.round(3))
+
+--------------------------------------------------------------------------------------
+
+import numpy as np
+
+# Input data
+X = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+
+# Target output
+Y = np.array([
+    [0],
+    [1],
+    [1],
+    [0]
+])
+
+# Sigmoid activation function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Derivative of sigmoid
+def derivative(x):
+    return x * (1 - x)
+
+# Initialize weights
+np.random.seed(1)
+
+# Network structure
+input_layer_neurons = 2
+hidden_layer_neurons = 3
+output_neurons = 1
+
+# Weights and bias
+wh = np.random.uniform(size=(input_layer_neurons, hidden_layer_neurons))
+bh = np.random.uniform(size=(1, hidden_layer_neurons))
+
+wo = np.random.uniform(size=(hidden_layer_neurons, output_neurons))
+bo = np.random.uniform(size=(1, output_neurons))
+
+# Learning rate
+lr = 0.1
+
+# Training process
+for epoch in range(10000):
+
+    # Feed Forward
+    hidden_input = np.dot(X, wh) + bh
+    hidden_output = sigmoid(hidden_input)
+
+    output_input = np.dot(hidden_output, wo) + bo
+    predicted_output = sigmoid(output_input)
+
+    # Error calculation
+    error = Y - predicted_output
+
+    # Backpropagation
+    d_output = error * derivative(predicted_output)
+
+    error_hidden = d_output.dot(wo.T)
+    d_hidden = error_hidden * derivative(hidden_output)
+
+    # Updating weights and bias
+    wo += hidden_output.T.dot(d_output) * lr
+    bo += np.sum(d_output, axis=0, keepdims=True) * lr
+
+    wh += X.T.dot(d_hidden) * lr
+    bh += np.sum(d_hidden, axis=0, keepdims=True) * lr
+
+# Final output
+print("Predicted Output:")
+print(np.round(predicted_output))
+
+-------------------------------------------------------------------------------------------------
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Input data
+X = np.array([
+    [2, 3],
+    [1, 1],
+    [2, 1],
+    [3, 2],
+    [6, 5],
+    [7, 7],
+    [8, 6],
+    [9, 7]
+])
+
+# Target output
+# 0 = Class 1, 1 = Class 2
+Y = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+
+# Initialize weights and bias
+weights = np.zeros(2)
+bias = 0
+learning_rate = 0.1
+epochs = 20
+
+# Perceptron training
+for epoch in range(epochs):
+    for i in range(len(X)):
+
+        # Net input
+        net_input = np.dot(X[i], weights) + bias
+
+        # Activation function
+        prediction = 1 if net_input >= 0 else 0
+
+        # Weight update
+        error = Y[i] - prediction
+
+        weights += learning_rate * error * X[i]
+        bias += learning_rate * error
+
+# Plotting decision region
+x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
+y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
+
+xx, yy = np.meshgrid(
+    np.arange(x_min, x_max, 0.1),
+    np.arange(y_min, y_max, 0.1)
+)
+
+Z = np.dot(np.c_[xx.ravel(), yy.ravel()], weights) + bias
+Z = np.where(Z >= 0, 1, 0)
+Z = Z.reshape(xx.shape)
+
+# Draw decision region
+plt.contourf(xx, yy, Z, alpha=0.3)
+
+# Plot data points
+plt.scatter(X[Y == 0][:, 0], X[Y == 0][:, 1],
+            color='red', label='Class 0')
+
+plt.scatter(X[Y == 1][:, 0], X[Y == 1][:, 1],
+            color='blue', label='Class 1')
+
+plt.xlabel("X1")
+plt.ylabel("X2")
+plt.title("Perceptron Decision Region")
+plt.legend()
+
+plt.show()
+----------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------
+
+# Import NumPy library for mathematical operations and arrays
+import numpy as np
+
+# Import Matplotlib library for plotting graphs
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# STEP 1 : INPUT DATA
+# -----------------------------
+
+# Define input feature data
+# Each row represents one training sample with 2 features
+X = np.array([
+
+    # Class 0 data points
+    [2, 3],
+    [1, 1],
+    [2, 1],
+    [3, 2],
+
+    # Class 1 data points
+    [6, 5],
+    [7, 7],
+    [8, 6],
+    [9, 7]
+])
+
+# Define target output labels
+# 0 represents Class 0
+# 1 represents Class 1
+Y = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+
+# -----------------------------
+# STEP 2 : INITIALIZE PARAMETERS
+# -----------------------------
+
+# Initialize weights for two input features as zeros
+weights = np.zeros(2)
+
+# Initialize bias value as 0
+bias = 0
+
+# Set learning rate
+# Determines how much weights change during learning
+learning_rate = 0.1
+
+# Number of times the entire dataset is trained
+epochs = 20
+
+# -----------------------------
+# STEP 3 : PERCEPTRON TRAINING
+# -----------------------------
+
+# Repeat training process for given epochs
+for epoch in range(epochs):
+
+    # Loop through each training sample
+    for i in range(len(X)):
+
+        # Calculate net input
+        # Formula:
+        # net_input = (X · weights) + bias
+        net_input = np.dot(X[i], weights) + bias
+
+        # Activation Function
+        # If net_input >= 0 → output 1
+        # Else → output 0
+        prediction = 1 if net_input >= 0 else 0
+
+        # Calculate error
+        # error = actual output - predicted output
+        error = Y[i] - prediction
+
+        # Update weights using Perceptron Learning Rule
+        # weights(new) = weights(old) + learning_rate × error × input
+        weights += learning_rate * error * X[i]
+
+        # Update bias value
+        # bias(new) = bias(old) + learning_rate × error
+        bias += learning_rate * error
+
+# -----------------------------
+# STEP 4 : CREATE DECISION REGION
+# -----------------------------
+
+# Find minimum and maximum x-axis values
+# Extra 1 is added for graph padding
+x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
+
+# Find minimum and maximum y-axis values
+y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
+
+# Create grid points for plotting decision region
+xx, yy = np.meshgrid(
+
+    # Generate x-axis values with spacing 0.1
+    np.arange(x_min, x_max, 0.1),
+
+    # Generate y-axis values with spacing 0.1
+    np.arange(y_min, y_max, 0.1)
+)
+
+# Flatten grid points and calculate decision values
+Z = np.dot(np.c_[xx.ravel(), yy.ravel()], weights) + bias
+
+# Apply activation function on grid points
+# Values >= 0 become class 1
+# Values < 0 become class 0
+Z = np.where(Z >= 0, 1, 0)
+
+# Reshape output back into grid shape
+Z = Z.reshape(xx.shape)
+
+# -----------------------------
+# STEP 5 : PLOT DECISION REGION
+# -----------------------------
+
+# Draw colored decision regions
+plt.contourf(xx, yy, Z, alpha=0.3)
+
+# Plot Class 0 points in red color
+plt.scatter(
+    X[Y == 0][:, 0],      # X-coordinates of Class 0
+    X[Y == 0][:, 1],      # Y-coordinates of Class 0
+    color='red',          # Point color
+    label='Class 0'       # Label for legend
+)
+
+# Plot Class 1 points in blue color
+plt.scatter(
+    X[Y == 1][:, 0],      # X-coordinates of Class 1
+    X[Y == 1][:, 1],      # Y-coordinates of Class 1
+    color='blue',         # Point color
+    label='Class 1'       # Label for legend
+)
+
+# Label x-axis
+plt.xlabel("X1")
+
+# Label y-axis
+plt.ylabel("X2")
+
+# Set graph title
+plt.title("Perceptron Decision Region")
+
+# Display legend
+plt.legend()
+
+# Show final graph
+plt.show()

@@ -1,0 +1,247 @@
+# -----------------------------------------------------
+# ABALONE DATASET - CLASSIFICATION & LINEAR REGRESSION
+# -----------------------------------------------------
+
+# Import Libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, mean_squared_error
+
+# Column names
+columns = [
+    'Sex', 'Length', 'Diameter', 'Height',
+    'Whole_weight', 'Shucked_weight',
+    'Viscera_weight', 'Shell_weight', 'Rings'
+]
+
+# Load dataset
+df = pd.read_csv('abalone.data', names=columns)
+
+print("First 5 Rows:\n")
+print(df.head())
+
+
+# Convert categorical data into numeric
+encoder = LabelEncoder()
+df['Sex'] = encoder.fit_transform(df['Sex'])
+
+
+print("\n----- CLASSIFICATION -----")
+
+# Features and target
+X = df.drop('Rings', axis=1)
+y = df['Rings']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Apply Decision Tree Classifier
+classifier = DecisionTreeClassifier()
+
+classifier.fit(X_train, y_train)
+
+# Prediction
+y_pred = classifier.predict(X_test)
+
+# Accuracy
+accuracy = accuracy_score(y_test, y_pred)
+
+print("Classification Accuracy:", accuracy)
+
+
+print("\n----- LINEAR REGRESSION -----")
+
+# Create Age column
+df['Age'] = df['Rings'] + 1.5
+
+# Features and target
+X = df.drop(['Rings', 'Age'], axis=1)
+y = df['Age']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Apply Linear Regression
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Error Calculation
+mse = mean_squared_error(y_test, y_pred)
+
+print("Mean Squared Error:", mse)
+
+# -----------------------------------------------------
+# SAMPLE PREDICTION
+# -----------------------------------------------------
+
+sample = [[1, 0.45, 0.35, 0.10, 0.50, 0.20, 0.10, 0.15]]
+
+predicted_age = model.predict(sample)
+
+print("\nPredicted Age:", predicted_age[0])
+
+
+# -----------------------------------------------------
+# ABALONE DATASET - CLASSIFICATION & LINEAR REGRESSION
+# -----------------------------------------------------
+
+# Import pandas library for handling datasets
+import pandas as pd
+
+# Import function to split dataset into training and testing data
+from sklearn.model_selection import train_test_split
+
+# Import LabelEncoder to convert categorical values into numbers
+from sklearn.preprocessing import LabelEncoder
+
+# Import Linear Regression model
+from sklearn.linear_model import LinearRegression
+
+# Import Decision Tree Classifier model
+from sklearn.tree import DecisionTreeClassifier
+
+# Import evaluation metrics
+from sklearn.metrics import accuracy_score, mean_squared_error
+
+# -----------------------------------------------------
+# STEP 1 : LOAD DATASET
+# -----------------------------------------------------
+
+# Define column names of the dataset
+columns = [
+    'Sex',                # Gender of abalone (M = Male, F = Female, I = Infant)
+    'Length',             # Longest shell measurement
+    'Diameter',           # Diameter perpendicular to length
+    'Height',             # Height of abalone
+    'Whole_weight',       # Whole weight of abalone
+    'Shucked_weight',     # Weight of meat
+    'Viscera_weight',     # Gut weight
+    'Shell_weight',       # Shell weight after drying
+    'Rings'               # Number of rings (used to determine age)
+]
+
+# Read the dataset file and assign column names
+df = pd.read_csv('abalone.data', names=columns)
+
+# Print first 5 rows of dataset
+print("First 5 Rows:\n")
+
+# Display first 5 rows
+print(df.head())
+
+# -----------------------------------------------------
+# STEP 2 : PREPROCESSING
+# -----------------------------------------------------
+
+# Create LabelEncoder object
+encoder = LabelEncoder()
+
+# Convert categorical 'Sex' values (M,F,I) into numeric values
+df['Sex'] = encoder.fit_transform(df['Sex'])
+
+# -----------------------------------------------------
+# PART (a) : CLASSIFICATION
+# Predict Rings as Classification Problem
+# -----------------------------------------------------
+
+# Print heading
+print("\n----- CLASSIFICATION -----")
+
+# X contains all input features except Rings
+X = df.drop('Rings', axis=1)
+
+# y contains target variable Rings
+y = df['Rings']
+
+# Split dataset into 80% training and 20% testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X,                  # Input features
+    y,                  # Target output
+    test_size=0.2,      # 20% data for testing
+    random_state=42     # Fixed random value for same output every run
+)
+
+# Create Decision Tree Classifier object
+classifier = DecisionTreeClassifier()
+
+# Train classifier using training data
+classifier.fit(X_train, y_train)
+
+# Predict Rings values using test data
+y_pred = classifier.predict(X_test)
+
+# Calculate classification accuracy
+accuracy = accuracy_score(y_test, y_pred)
+
+# Print accuracy
+print("Classification Accuracy:", accuracy)
+
+# -----------------------------------------------------
+# PART (b) : LINEAR REGRESSION
+# Predict Age from Physical Measurements
+# -----------------------------------------------------
+
+# Print heading
+print("\n----- LINEAR REGRESSION -----")
+
+# Create new column Age using formula:
+# Age = Rings + 1.5
+df['Age'] = df['Rings'] + 1.5
+
+# X contains all features except Rings and Age
+X = df.drop(['Rings', 'Age'], axis=1)
+
+# y contains Age values
+y = df['Age']
+
+# Split dataset into training and testing data
+X_train, X_test, y_train, y_test = train_test_split(
+    X,                  # Input features
+    y,                  # Target output
+    test_size=0.2,      # 20% testing data
+    random_state=42     # Same random split every time
+)
+
+# Create Linear Regression model
+model = LinearRegression()
+
+# Train model using training data
+model.fit(X_train, y_train)
+
+# Predict Age values using test data
+y_pred = model.predict(X_test)
+
+# Calculate Mean Squared Error
+mse = mean_squared_error(y_test, y_pred)
+
+# Print Mean Squared Error
+print("Mean Squared Error:", mse)
+
+# -----------------------------------------------------
+# SAMPLE PREDICTION
+# -----------------------------------------------------
+
+# Sample input data for prediction
+# Format:
+# [Sex, Length, Diameter, Height,
+#  Whole_weight, Shucked_weight,
+#  Viscera_weight, Shell_weight]
+
+sample = [[1, 0.45, 0.35, 0.10, 0.50, 0.20, 0.10, 0.15]]
+
+# Predict age for sample data
+predicted_age = model.predict(sample)
+
+# Print predicted age
+print("\nPredicted Age:", predicted_age[0])

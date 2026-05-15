@@ -1,0 +1,134 @@
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+
+df=pd.read_csv('titanic_dataset.csv') #load data
+
+df
+df.head() #inspect data
+df.info() #inspect data
+df.isnull()#inspect data
+df.isnull().sum()
+
+df['Age'].fillna(df['Age'].median(), inplace=True) #numerical column
+
+df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)## Categorical column
+
+df.drop('Cabin', axis=1, inplace=True)## Drop column with too many missing values
+
+df.isnull().sum()
+
+df.drop_duplicates(inplace=True)# 5. Handling Duplicate Records
+
+df.isnull().sum()
+
+df.drop(['PassengerId', 'Name', 'Ticket'], axis=1, inplace=True)#6. Removing Irrelevant Features
+
+# 7. Handling Categorical Data (Encoding)
+label_encoder = LabelEncoder()
+df['Sex'] = label_encoder.fit_transform(df['Sex'])
+df['Embarked'] = label_encoder.fit_transform(df['Embarked'])
+
+# 8. Outlier Detection & Handling
+Q1 = df['Fare'].quantile(0.25)
+Q3 = df['Fare'].quantile(0.75)
+IQR = Q3 - Q1
+
+df = df[(df['Fare'] >= Q1 - 1.5 * IQR) & (df['Fare'] <= Q3 + 1.5 * IQR)]
+
+# 9. Feature Scaling
+scaler = StandardScaler()
+df[['Age', 'Fare']] = scaler.fit_transform(df[['Age', 'Fare']])
+
+# 10. Feature Selection (Target & Predictors)
+X = df.drop('Survived', axis=1)
+y = df['Survived']
+
+# 11. Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+print("All Preprocessing Techniques Applied Successfully")
+
+sns.countplot(x='Pclass', hue='Survived', data=df)
+plt.show()
+
+sns.countplot(x='Sex', hue='Survived', data=df)
+plt.show()
+
+--------------------------------------------------------------------------------------------------
+-------------------------------
+import pandas as pd                          # for DataFrames
+import numpy as np                           # for numerical operations
+from sklearn.preprocessing import LabelEncoder, StandardScaler   # encoding + scaling
+from sklearn.model_selection import train_test_split             # split data
+import seaborn as sns                        # for plots
+import matplotlib.pyplot as plt              # to display plots
+
+df = pd.read_csv('titanic_dataset.csv')      # load CSV into DataFrame
+
+df.head()                                    # show first 5 rows
+df.info()                                    # show column types and non-null counts
+df.isnull()                                  # True/False table of missing values
+df.isnull().sum()                            # count of missing values per column
+
+df['Age'].fillna(df['Age'].median(), inplace=True)        # fill missing Age with median (better than mean, ignores outliers)
+df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)  # fill missing Embarked with most frequent value; [0] gets first mode
+df.drop('Cabin', axis=1, inplace=True)       # drop Cabin column — too many missing values to be useful
+
+df.isnull().sum()                            # verify no missing values remain
+
+df.drop_duplicates(inplace=True)             # remove duplicate rows
+df.isnull().sum()                            # verify again after dedup
+
+df.drop(['PassengerId', 'Name', 'Ticket'], axis=1, inplace=True)  # drop irrelevant columns that don't help prediction
+
+# ── Encoding Categorical Columns ──────────────────────────────────────────────
+label_encoder = LabelEncoder()               # converts text categories to numbers (male→1, female→0)
+df['Sex']      = label_encoder.fit_transform(df['Sex'])       # encode Sex column
+df['Embarked'] = label_encoder.fit_transform(df['Embarked'])  # encode Embarked column
+
+# ── Outlier Removal using IQR method ─────────────────────────────────────────
+Q1  = df['Fare'].quantile(0.25)             # 25th percentile of Fare
+Q3  = df['Fare'].quantile(0.75)             # 75th percentile of Fare
+IQR = Q3 - Q1                               # Interquartile Range = spread of middle 50% data
+# keep only rows where Fare is within 1.5*IQR of Q1 and Q3
+df  = df[(df['Fare'] >= Q1 - 1.5 * IQR) & (df['Fare'] <= Q3 + 1.5 * IQR)]
+
+# ── Feature Scaling ───────────────────────────────────────────────────────────
+scaler = StandardScaler()                    # scales data to mean=0, std=1
+df[['Age', 'Fare']] = scaler.fit_transform(df[['Age', 'Fare']])  # apply scaling to Age and Fare only
+
+# ── Feature Selection ─────────────────────────────────────────────────────────
+X = df.drop('Survived', axis=1)             # all columns except target = features
+y = df['Survived']                           # target column (0=died, 1=survived)
+
+# ── Train-Test Split ──────────────────────────────────────────────────────────
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42    # 80% train, 20% test; random_state for reproducibility
+)
+
+print("All Preprocessing Techniques Applied Successfully")
+
+# ── Visualizations ────────────────────────────────────────────────────────────
+sns.countplot(x='Pclass', hue='Survived', data=df)  # bar chart: survival count per passenger class
+plt.show()
+
+sns.countplot(x='Sex', hue='Survived', data=df)     # bar chart: survival count by gender
+plt.show()
+
+--------------------------------------------------------------------------------------------
+
+Data Loading	Importing data from files, databases, or sources into a program for analysis.
+Data Inspection	Examining dataset structure, values, and statistics to understand the data.
+Handling Missing Values	Treating empty or null values using deletion or replacement methods.
+Dropping High-Missing Columns	Removing columns that contain too many missing values.
+Duplicate Removal	Eliminating repeated rows from the dataset to improve accuracy.
+Removing Irrelevant Features	Deleting unnecessary columns that do not help in prediction.
+Categorical Encoding	Converting categorical/text data into numerical form for machine learning models.
+Outlier Detection & Removal	Identifying and removing abnormal data points that affect model performance.
+Feature Scaling	Standardizing numerical values to bring features into a similar range.
+Feature Selection	Choosing the most important features for model training.
+Train-Test Split	Dividing data into training and testing sets for model evaluation.

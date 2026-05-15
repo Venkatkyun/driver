@@ -1,0 +1,222 @@
+import pandas as pd, re, nltk
+nltk.download('stopwords')
+from nltk.corpus import stopwords
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+data = {
+    'text': [
+        "I love this product",
+        "Amazing experience",
+        "Best day ever",
+        "Absolutely fantastic",
+        "Very happy and satisfied",
+        "Excellent and wonderful",
+        "I hate this",
+        "Worst movie ever",
+        "Very disappointing",
+        "Terrible experience",
+        "Awful and bad",
+        "Horrible service"
+    ],
+
+    'sentiment': [
+        "positive","positive","positive",
+        "positive","positive","positive",
+        "negative","negative","negative",
+        "negative","negative","negative"
+    ]
+}
+df = pd.DataFrame(data)
+
+stop_words = set(stopwords.words('english'))
+
+def clean(text):
+    text = re.sub(r'[^a-z\s]', '', text.lower())
+    return " ".join(w for w in text.split() if w not in stop_words)
+
+df['clean_text'] = df['text'].apply(clean)
+df['sentiment']  = df['sentiment'].map({'positive': 1, 'negative': 0})
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df['clean_text'], df['sentiment'], test_size=0.2, random_state=42)
+
+# fit_transform on train, only transform on test (avoid data leakage)
+vec = TfidfVectorizer()
+X_train_tfidf = vec.fit_transform(X_train)
+X_test_tfidf  = vec.transform(X_test)
+
+knn = KNeighborsClassifier(n_neighbors=1)
+knn.fit(X_train_tfidf, y_train)
+y_pred = knn.predict(X_test_tfidf)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Report:\n", classification_report(y_test, y_pred, zero_division=0))
+
+def predict(text):
+    # Clean the input text
+    cleaned = clean(text)
+    # Convert text into TF-IDF features
+    text_tfidf = vec.transform([cleaned])
+    # Predict sentiment
+    result = knn.predict(text_tfidf)[0]
+    # Display result
+    print(f"'{text}' → {'POSITIVE' if result == 1 else 'NEGATIVE'}")
+predict("This is excellent and wonderful")
+predict("Horrible and dreadful, I hate this")
+-------------------------------------------------------------------------------------------------------------
+
+import pandas as pd, re, nltk
+nltk.download('stopwords'); nltk.download('opinion_lexicon')
+from nltk.corpus import stopwords, opinion_lexicon
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+data = {
+    'text': [
+        "I love this, wonderful",      "Worst service, very bad",
+        "Amazing, very happy",         "Hate this, terrible awful",
+        "Absolutely fantastic",        "Disappointing and dreadful",
+        "Satisfied, great work",       "Horrible disgusting experience",
+        "Brilliant and delightful",    "Pathetic and miserable",
+        "Excellent, highly recommend", "Awful service, very rude",
+    ],
+    'sentiment': ["positive","negative"] * 6  # alternating labels shortcut
+}
+df = pd.DataFrame(data)
+
+stop_words = set(stopwords.words('english'))
+pos_words  = set(opinion_lexicon.positive())
+neg_words  = set(opinion_lexicon.negative())
+
+def clean(text):
+    text = re.sub(r'[^a-z\s]', '', text.lower())
+    return " ".join(w for w in text.split() if w not in stop_words)
+
+def polarity(text):
+    words = clean(text).split()
+    p = sum(1 for w in words if w in pos_words)
+    n = sum(1 for w in words if w in neg_words)
+    return p, n, p - n  # pos_count, neg_count, polarity_score
+
+# apply returns 3 values per row → expands into 3 columns
+df[['pos','neg','score']] = df['text'].apply(lambda x: pd.Series(polarity(x)))
+df['label'] = df['sentiment'].map({'positive':1, 'negative':0})
+
+print(df[['text','pos','neg','score','sentiment']])
+
+X = df[['pos','neg','score']]
+y = df['label']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Accuracy :", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Report:\n", classification_report(y_test, y_pred, zero_division=0))
+
+def predict(text):
+    p, n, s = polarity(text)
+    res = model.predict(pd.DataFrame([[p,n,s]], columns=['pos','neg','score']))[0]
+    print(f"'{text}' → {'POSITIVE' if res==1 else 'NEGATIVE'}")
+
+predict("This is excellent and wonderful")
+predict("Horrible and dreadful, I hate this")
+
+-----------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
+
+📦 Imports (Both files share this structure)
+pythonimport pandas as pd, re, nltk
+Imports pandas (DataFrames), re (regex for text cleaning), and nltk (NLP library) in one line.
+pythonnltk.download('stopwords')
+nltk.download('opinion_lexicon')  # Exp 2 only
+from nltk.corpus import stopwords, opinion_lexicon
+Downloads stopwords (common words like "is", "the") and opinion_lexicon (list of known positive/negative words used in Exp 2).
+pythonfrom sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer   # Exp 1 only
+from sklearn.neighbors import KNeighborsClassifier            # Exp 1 only
+from sklearn.linear_model import LogisticRegression           # Exp 2 only
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+train_test_split splits data into train/test. TfidfVectorizer converts text to numbers. KNeighborsClassifier is Exp 1's model. LogisticRegression is Exp 2's model. Metrics are for evaluation.
+
+🗂️ Dataset
+pythondata = { 'text': [...], 'sentiment': [...] }
+df = pd.DataFrame(data)
+Creates a dictionary with text and labels, converts it into a DataFrame (table).
+python'sentiment': ["positive", "negative"] * 5  # or * 6
+Shortcut — multiplying a list repeats it, giving alternating positive/negative labels.
+
+🧹 Text Cleaning (Both)
+pythonstop_words = set(stopwords.words('english'))
+Loads English stopwords into a set (faster lookup than list).
+pythondef clean(text):
+    text = re.sub(r'[^a-z\s]', '', text.lower())
+    return " ".join(w for w in text.split() if w not in stop_words)
+text.lower() lowercases everything. re.sub(r'[^a-z\s]', '', ...) removes anything that isn't a letter or space (punctuation, numbers). .split() breaks into words, the list comprehension filters stopwords, " ".join() puts it back into a string.
+pythondf['clean_text'] = df['text'].apply(clean)
+Runs clean() on every row of the text column.
+
+🔢 Label Encoding (Both)
+pythondf['sentiment'] = df['sentiment'].map({'positive': 1, 'negative': 0})
+Converts text labels to numbers since ML models only understand numbers.
+
+✂️ Train-Test Split (Both)
+pythonX_train, X_test, y_train, y_test = train_test_split(
+    df['clean_text'], df['sentiment'], test_size=0.2, random_state=42)
+Splits 80% data for training, 20% for testing. random_state=42 ensures same split every run.
+
+📐 TF-IDF Vectorization (Exp 1 only)
+pythonvec = TfidfVectorizer()
+X_train_tfidf = vec.fit_transform(X_train)
+X_test_tfidf  = vec.transform(X_test)
+TF-IDF converts text to numerical vectors based on word frequency. fit_transform on train data learns the vocabulary and transforms it. transform (not fit_transform) on test data uses the same vocabulary — doing fit_transform on test would cause data leakage.
+
+⭐ Polarity Features (Exp 2 only)
+pythonpos_words = set(opinion_lexicon.positive())
+neg_words = set(opinion_lexicon.negative())
+Loads ~2000 positive and ~4700 negative words from NLTK's built-in opinion lexicon.
+pythondef polarity(text):
+    words = clean(text).split()
+    p = sum(1 for w in words if w in pos_words)
+    n = sum(1 for w in words if w in neg_words)
+    return p, n, p - n
+Counts how many words in the sentence match the positive/negative lexicon. Returns pos count, neg count, and polarity score (difference).
+pythondf[['pos','neg','score']] = df['text'].apply(lambda x: pd.Series(polarity(x)))
+Applies polarity() to each row. pd.Series() is needed to unpack the 3 returned values into 3 separate columns.
+pythonX = df[['pos','neg','score']]
+The features are purely the 3 polarity numbers — unlike Exp 1 which uses TF-IDF word vectors.
+
+🤖 Model (Different per experiment)
+Exp 1 — KNN:
+pythonknn = KNeighborsClassifier(n_neighbors=3)
+knn.fit(X_train_tfidf, y_train)
+y_pred = knn.predict(X_test_tfidf)
+KNN looks at the 3 nearest neighbours in TF-IDF space and votes on the label. .fit() trains, .predict() classifies.
+Exp 2 — Logistic Regression:
+pythonmodel = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+Logistic Regression learns a decision boundary on the numeric polarity features. Better suited here since features are simple numbers, not high-dimensional text vectors.
+
+📊 Evaluation (Both)
+pythonprint("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Report:\n", classification_report(y_test, y_pred, zero_division=0))
+accuracy_score — percentage of correct predictions. confusion_matrix — table of true vs predicted labels. classification_report — precision, recall, F1 per class. zero_division=0 suppresses warnings when a class is never predicted.
+
+🔍 Predict New Sentence (Exp 2 only)
+pythondef predict(text):
+    p, n, s = polarity(text)
+    res = model.predict(pd.DataFrame([[p,n,s]], columns=['pos','neg','score']))[0]
+    print(f"'{text}' → {'POSITIVE 😊' if res==1 else 'NEGATIVE 😞'}")
+Extracts polarity features from the new sentence, wraps them in a DataFrame (model.predict() needs 2D input, not a plain list), gets prediction, prints result.
+
+🔑 Key Difference Summary
+Exp 1Exp 2FeaturesTF-IDF word vectorsPolarity word countsModelKNNLogistic RegressionKnowledgeStatisticalLexicon-based
